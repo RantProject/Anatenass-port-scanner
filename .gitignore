@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Output scan
+hasil.json
+open-ports.csv
+*.log
+
+# Kredensial lokal (jangan pernah di-commit)
+_auth/
+
+# Tools lokal (MinGit portable)
+_mingit/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

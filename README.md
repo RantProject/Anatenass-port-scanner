@@ -1,0 +1,127 @@
+# Localhost Port Scanner
+
+Dua script untuk memindai port TCP di `127.0.0.1` (localhost): satu versi Python,
+satu versi PowerShell. Tanpa dependensi eksternal.
+
+| File | Kebutuhan | Kelebihan |
+|------|-----------|-----------|
+| `portscan.py` | Python 3.8+ | Banner grabbing, output JSON, scan sangat cepat |
+| `Scan-Localhost.ps1` | Windows PowerShell 5.1+ | Tanpa Python, paralel lewat runspace pool, output objek (bisa di-pipe) |
+
+## Mulai cepat
+
+```powershell
+# Python — 61 port umum di localhost
+python portscan.py
+
+# Python — range port tertentu
+python portscan.py -p 1-1024
+python portscan.py -p 22,80,443,8000-8100
+
+# PowerShell — 1024 port pertama
+powershell -ExecutionPolicy Bypass -File .\Scan-Localhost.ps1
+
+# PowerShell — port tertentu
+powershell -ExecutionPolicy Bypass -File .\Scan-Localhost.ps1 -Ports '22,80,443,3306'
+```
+
+Contoh keluaran (`python portscan.py`):
+
+```
+Memindai 127.0.0.1 (localhost) — 61 port TCP, timeout 1.0s, 200 thread ...
+
+PORT      STATE    SERVICE       LATENCY  BANNER
+------------------------------------------------
+135/tcp   open     epmap          21.5ms
+445/tcp   open     microsoft-ds   21.0ms
+
+Host      : 127.0.0.1 (127.0.0.1)
+Dipindai  : 61 port TCP dalam 2.54s
+Terbuka   : 2
+Tertutup  : 0
+Tersaring : 59
+```
+
+## Opsi `portscan.py`
+
+| Opsi | Arti |
+|------|------|
+| `-p, --ports SPEC` | Daftar port: `22,80,8000-8100` |
+| `--top N` | Pindai N port umum pertama (maks 61) |
+| `--all` | Pindai 1–65535 (lambat) |
+| `-t, --threads N` | Jumlah thread (default 200) |
+| `--timeout DETIK` | Timeout per port (default 1.0) |
+| `--no-banner` | Lewati pengambilan banner (lebih cepat) |
+| `--show-closed` | Tampilkan port tertutup/tersaring juga |
+| `--json` | Output JSON (cocok untuk di-parse) |
+| `-q, --quiet` | Hanya cetak port terbuka |
+| `--allow-remote` | Izinkan target non-loopback |
+
+```powershell
+python portscan.py -p 1-10000 -q                 # cari port terbuka saja
+python portscan.py --json > hasil.json           # simpan hasil
+python portscan.py -p 5173,3000,8000,8080        # cek dev server tertentu
+```
+
+## Opsi `Scan-Localhost.ps1`
+
+| Parameter | Arti |
+|-----------|------|
+| `-Target` | Host/IP (default `127.0.0.1`) |
+| `-Ports` | Daftar port (default `1-1024`) |
+| `-TimeoutMs` | Timeout per port (default 1000) |
+| `-Throttle` | Koneksi paralel (default 64) |
+| `-ShowClosed` | Tampilkan port tertutup/tersaring |
+| `-AllowRemote` | Izinkan target non-loopback |
+
+Hasil dikembalikan sebagai objek, jadi bisa diolah:
+
+```powershell
+.\Scan-Localhost.ps1 -ShowClosed |
+    Where-Object State -eq 'open' |
+    Export-Csv open-ports.csv -NoTypeInformation
+
+.\Scan-Localhost.ps1 -Ports '1-2000' | ConvertTo-Json
+```
+
+## Membaca status
+
+| Status | Arti |
+|--------|------|
+| `open` | Koneksi TCP berhasil — ada layanan yang mendengarkan |
+| `closed` | Host menjawab dengan RST — port tertutup, tidak ada layanan |
+| `filtered` | Tidak ada jawaban sampai timeout — firewall men-drop paket, atau jawabannya lambat |
+
+Catatan penting untuk Windows: di sebagian mesin, port tertutup **tidak** langsung
+menjawab RST, melainkan baru setelah ~2 detik (karena filter jaringan). Dengan
+timeout default 1 detik, port seperti itu akan tampil sebagai `filtered`, bukan
+`closed`. Untuk membedakannya, pakai timeout lebih panjang:
+
+```powershell
+python portscan.py -p 8000-8100 --timeout 2.5 --show-closed
+.\Scan-Localhost.ps1 -Ports '8000-8100' -TimeoutMs 2500 -ShowClosed
+```
+
+Butuh ~2 detik per port, jadi paralelisme yang tinggi lebih penting daripada
+timeout panjang kalau rentang port-nya besar.
+
+## Menyesuaikan daftar port umum
+
+- `portscan.py`: ubah list `TOP_PORTS` (sudah urut prioritas; `--top N` mengambil
+  N pertama) dan `WEB_PORTS` (port yang dikirimi probe HTTP untuk banner).
+- `Scan-Localhost.ps1`: ubah hashtable `$WellKnown` untuk nama layanan.
+
+## Batasan
+
+- Hanya **TCP**. Tidak ada scan UDP.
+- Tidak ada deteksi OS, versi layanan, atau eksploitasi — ini pemindai koneksi.
+- Resolusi host memakai IPv4 (`gethostbyname`). Untuk IPv6, targetkan literal
+  seperti `::1` di versi Python (bukan lewat `localhost`).
+- Banner hanya indikasi awal (baris pertama sapaan/probe HTTP), bukan bukti versi.
+
+## Etika & legal
+
+Kedua script menolak target non-loopback kecuali diberi `--allow-remote` /
+`-AllowRemote`. Port scanning bisa dianggap aktivitas mencurigakan atau ilegal
+jika diarahkan ke sistem milik orang lain. Gunakan hanya pada mesin/ jaringan
+yang kamu miliki atau punya izin tertulis untuk diuji.
