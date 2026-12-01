@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import json
+import pathlib
 import queue
 import socket
 import threading
@@ -24,8 +25,9 @@ from tkinter import filedialog, messagebox, ttk
 
 import portscan as core
 
-APP_TITLE = "Localhost Port Scanner"
+APP_TITLE = "Anatenass Port Scanner"
 MODES = ("Port umum", "Rentang", "Kustom", "Semua (1-65535)")
+ASSETS = pathlib.Path(__file__).resolve().parent / "assets"
 
 COLOR_OPEN = "#1a7f37"
 COLOR_FILTERED = "#9a6700"
@@ -45,14 +47,48 @@ class ScannerApp:
         self.host = ""
         self.ip = ""
         self.scanning = False
+        self.photo: tk.PhotoImage | None = None
+        self.header_logo: tk.PhotoImage | None = None
 
         root.title(APP_TITLE)
         root.minsize(920, 560)
         root.geometry("980x600")
+        root.protocol("WM_DELETE_WINDOW", self._on_close)
 
+        self._apply_branding()
         self._build_style()
         self._build_ui()
+        self.after_id: str | None = None
         self._poll_events()
+
+    def _on_close(self) -> None:
+        self.stop_event.set()
+        if self.after_id is not None:
+            try:
+                self.root.after_cancel(self.after_id)
+            except tk.TclError:
+                pass
+            self.after_id = None
+        self.root.destroy()
+
+    def _apply_branding(self) -> None:
+        """Ikon jendela/taskbar dan logo header dari folder assets/."""
+        ico = ASSETS / "logo.ico"
+        png = ASSETS / "logo.png"
+        if ico.exists():
+            try:
+                self.root.iconbitmap(default=str(ico))
+                self.root.iconbitmap(str(ico))
+            except tk.TclError:
+                pass
+        if png.exists():
+            try:
+                self.photo = tk.PhotoImage(file=str(png))
+                self.root.iconphoto(True, self.photo)
+                self.header_logo = self.photo.subsample(8, 8)   # 512 -> 64 px
+            except tk.TclError:
+                self.photo = None
+                self.header_logo = None
 
     # ------------------------------------------------------------------ UI --
     def _build_style(self) -> None:
@@ -72,8 +108,13 @@ class ScannerApp:
 
         header = ttk.Frame(self.root)
         header.pack(fill="x", padx=14, pady=(12, 0))
-        ttk.Label(header, text=APP_TITLE, style="Title.TLabel").pack(anchor="w")
-        ttk.Label(header, text="Pemindai port TCP — default localhost",
+        if self.header_logo is not None:
+            ttk.Label(header, image=self.header_logo).pack(
+                side="left", padx=(0, 14))
+        titles = ttk.Frame(header)
+        titles.pack(side="left", fill="x", expand=True)
+        ttk.Label(titles, text=APP_TITLE, style="Title.TLabel").pack(anchor="w")
+        ttk.Label(titles, text="Pemindai port TCP — default localhost",
                   style="Sub.TLabel").pack(anchor="w")
 
         form = ttk.LabelFrame(self.root, text="Target & opsi")
@@ -317,7 +358,10 @@ class ScannerApp:
                     self.status_var.set(f"Kesalahan: {payload}")
         except queue.Empty:
             pass
-        self.root.after(50, self._poll_events)
+        try:
+            self.after_id = self.root.after(50, self._poll_events)
+        except tk.TclError:          # jendela sudah ditutup
+            self.after_id = None
 
     def _add_result(self, result: core.PortResult) -> None:
         self.results[result.port] = result

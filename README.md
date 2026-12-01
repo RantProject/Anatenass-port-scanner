@@ -1,4 +1,8 @@
-# Localhost Port Scanner
+<p align="center">
+  <img src="assets/logo.png" alt="Anatenass Port Scanner" width="200">
+</p>
+
+<h1 align="center">Anatenass Port Scanner</h1>
 
 Pemindai port TCP di `127.0.0.1` (localhost): versi CLI Python, versi GUI
 Tkinter, dan versi PowerShell. Tanpa dependensi eksternal.
@@ -8,6 +12,9 @@ Tkinter, dan versi PowerShell. Tanpa dependensi eksternal.
 | `portscan.py` | Python 3.8+ | Banner grabbing, output JSON, scan sangat cepat |
 | `portscan_gui.py` | Python 3.8+ dengan tkinter | GUI: tabel hasil, progress bar, stop, export CSV/JSON |
 | `Scan-Localhost.ps1` | Windows PowerShell 5.1+ | Tanpa Python, paralel lewat runspace pool, output objek (bisa di-pipe) |
+
+Aset merek ada di `assets/`: `logo.jpg` (1024 px), `logo.png` (512 px untuk README
+dan ikon jendela), dan `logo.ico` (16–256 px untuk ikon taskbar/shortcut).
 
 ## Mulai cepat
 
@@ -55,6 +62,9 @@ python portscan_gui.py        # atau: pythonw portscan_gui.py
 
 Paling praktis di Windows: **klik dua kali `run-gui.cmd`** — file itu otomatis
 pindah ke folder proyek dan membuka GUI tanpa jendela konsol, dari folder mana pun.
+
+Ikon jendela/taskbar dan logo di header diambil dari `assets/`. Kalau folder itu
+tidak ada, aplikasi tetap berjalan normal (hanya tanpa logo).
 
 ### Perintah singkat `pscan`
 
