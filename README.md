@@ -56,6 +56,31 @@ python portscan_gui.py        # atau: pythonw portscan_gui.py
 Paling praktis di Windows: **klik dua kali `run-gui.cmd`** — file itu otomatis
 pindah ke folder proyek dan membuka GUI tanpa jendela konsol, dari folder mana pun.
 
+### Perintah singkat `pscan`
+
+`pscan.cmd` bisa dijalankan dari folder mana pun tanpa `cd`:
+
+```powershell
+pscan                 # buka GUI
+pscan -p 1-1024       # CLI: pindai 1-1024
+pscan -p 80,443 -q    # CLI: hanya port terbuka
+```
+
+Supaya cukup ketik `pscan` di terminal mana saja, daftarkan folder proyek ke
+`PATH` user (sekali saja, lalu buka terminal baru):
+
+```powershell
+$dir = 'C:\Users\Anatenass\OneDrive\Documents\deepseek-harness\default-workspace'
+$old = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($old -notlike "*$dir*") { [Environment]::SetEnvironmentVariable('Path', "$old;$dir", 'User') }
+```
+
+Alternatif tanpa mengubah `PATH`: tambahkan fungsi ke profil PowerShell.
+
+```powershell
+Add-Content $PROFILE "`nfunction pscan { & 'C:\Users\Anatenass\OneDrive\Documents\deepseek-harness\default-workspace\pscan.cmd' @args }"
+```
+
 Fitur:
 
 - Kolom host (default `127.0.0.1`), mode port: **Port umum / Rentang / Kustom / Semua (1-65535)**
