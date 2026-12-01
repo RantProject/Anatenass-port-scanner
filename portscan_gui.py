@@ -74,7 +74,7 @@ class ScannerApp:
     def _apply_branding(self) -> None:
         """Ikon jendela/taskbar dan logo header dari folder assets/."""
         ico = ASSETS / "logo.ico"
-        png = ASSETS / "logo.png"
+        png = ASSETS / "logo-circle.png"
         if ico.exists():
             try:
                 self.root.iconbitmap(default=str(ico))
@@ -108,14 +108,13 @@ class ScannerApp:
 
         header = ttk.Frame(self.root)
         header.pack(fill="x", padx=14, pady=(12, 0))
-        if self.header_logo is not None:
-            ttk.Label(header, image=self.header_logo).pack(
-                side="left", padx=(0, 14))
         titles = ttk.Frame(header)
         titles.pack(side="left", fill="x", expand=True)
         ttk.Label(titles, text=APP_TITLE, style="Title.TLabel").pack(anchor="w")
         ttk.Label(titles, text="Pemindai port TCP — default localhost",
                   style="Sub.TLabel").pack(anchor="w")
+        if self.header_logo is not None:
+            ttk.Label(header, image=self.header_logo).pack(side="right")
 
         form = ttk.LabelFrame(self.root, text="Target & opsi")
         form.pack(fill="x", padx=14, pady=(10, 6))

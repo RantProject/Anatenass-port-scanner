@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Anatenass Port Scanner" width="200">
+  <img src="assets/logo-circle.png" alt="Anatenass Port Scanner" width="180">
 </p>
 
 <h1 align="center">Anatenass Port Scanner</h1>
@@ -13,8 +13,9 @@ Tkinter, dan versi PowerShell. Tanpa dependensi eksternal.
 | `portscan_gui.py` | Python 3.8+ dengan tkinter | GUI: tabel hasil, progress bar, stop, export CSV/JSON |
 | `Scan-Localhost.ps1` | Windows PowerShell 5.1+ | Tanpa Python, paralel lewat runspace pool, output objek (bisa di-pipe) |
 
-Aset merek ada di `assets/`: `logo.jpg` (1024 px), `logo.png` (512 px untuk README
-dan ikon jendela), dan `logo.ico` (16–256 px untuk ikon taskbar/shortcut).
+Aset merek ada di `assets/`: `logo-circle.png` (512 px, latar transparan — dipakai
+README, ikon jendela, dan logo header) dan `logo.ico` (16–256 px untuk ikon
+taskbar/shortcut). `logo.jpg` adalah sumber 1024 px.
 
 ## Mulai cepat
 
