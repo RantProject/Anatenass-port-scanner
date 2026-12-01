@@ -125,3 +125,8 @@ Kedua script menolak target non-loopback kecuali diberi `--allow-remote` /
 `-AllowRemote`. Port scanning bisa dianggap aktivitas mencurigakan atau ilegal
 jika diarahkan ke sistem milik orang lain. Gunakan hanya pada mesin/ jaringan
 yang kamu miliki atau punya izin tertulis untuk diuji.
+
+## Lisensi
+
+Dirilis di bawah [MIT License](LICENSE).
+
