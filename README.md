@@ -53,6 +53,9 @@ Tersaring : 59
 python portscan_gui.py        # atau: pythonw portscan_gui.py
 ```
 
+Paling praktis di Windows: **klik dua kali `run-gui.cmd`** — file itu otomatis
+pindah ke folder proyek dan membuka GUI tanpa jendela konsol, dari folder mana pun.
+
 Fitur:
 
 - Kolom host (default `127.0.0.1`), mode port: **Port umum / Rentang / Kustom / Semua (1-65535)**
