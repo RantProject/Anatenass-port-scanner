@@ -1,17 +1,22 @@
 # Localhost Port Scanner
 
-Dua script untuk memindai port TCP di `127.0.0.1` (localhost): satu versi Python,
-satu versi PowerShell. Tanpa dependensi eksternal.
+Pemindai port TCP di `127.0.0.1` (localhost): versi CLI Python, versi GUI
+Tkinter, dan versi PowerShell. Tanpa dependensi eksternal.
 
 | File | Kebutuhan | Kelebihan |
 |------|-----------|-----------|
 | `portscan.py` | Python 3.8+ | Banner grabbing, output JSON, scan sangat cepat |
+| `portscan_gui.py` | Python 3.8+ dengan tkinter | GUI: tabel hasil, progress bar, stop, export CSV/JSON |
 | `Scan-Localhost.ps1` | Windows PowerShell 5.1+ | Tanpa Python, paralel lewat runspace pool, output objek (bisa di-pipe) |
 
 ## Mulai cepat
 
 ```powershell
-# Python — 61 port umum di localhost
+# GUI — jendela Tkinter
+python portscan_gui.py
+pythonw portscan_gui.py     # tanpa jendela konsol
+
+# Python CLI — 61 port umum di localhost
 python portscan.py
 
 # Python — range port tertentu
@@ -41,6 +46,27 @@ Terbuka   : 2
 Tertutup  : 0
 Tersaring : 59
 ```
+
+## GUI (`portscan_gui.py`)
+
+```powershell
+python portscan_gui.py        # atau: pythonw portscan_gui.py
+```
+
+Fitur:
+
+- Kolom host (default `127.0.0.1`), mode port: **Port umum / Rentang / Kustom / Semua (1-65535)**
+- Timeout dan jumlah thread bisa diatur langsung dari jendela
+- Tombol **Mulai scan**, **Stop**, dan **Bersihkan**
+- Tabel hasil real-time: port, status, service, latency, banner (warna per status)
+- Checkbox *Tampilkan port tertutup/tersaring*
+- Progress bar + ringkasan (`n terbuka · n tertutup · n tersaring`)
+- **Export CSV / JSON**; klik dua kali (atau `Ctrl+C`) pada baris menyalin `ip:port`
+- Scan berjalan di thread terpisah, UI tetap responsif
+
+GUI memakai ulang mesin pemindai dari `portscan.py`, jadi status
+(`open` / `closed` / `filtered`) dan perilakunya identik dengan versi CLI.
+Target non-loopback akan meminta konfirmasi sebelum dipindai.
 
 ## Opsi `portscan.py`
 

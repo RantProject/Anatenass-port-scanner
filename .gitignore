@@ -6,6 +6,8 @@ venv/
 
 # Output scan
 hasil.json
+hasil-scan.json
+hasil-scan.csv
 open-ports.csv
 *.log
 
